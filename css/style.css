@@ -1,0 +1,45 @@
+/* Estilo base com a fonte Montserrat */
+body {
+    font-family: 'Montserrat', sans-serif;
+}
+
+/* Classes customizadas para as telas */
+.game-screen {
+    display: none; /* Todas as telas começam escondidas */
+    animation: fadeIn 0.5s ease-in-out;
+}
+
+/* Animação de fade-in */
+@keyframes fadeIn {
+    from { opacity: 0; transform: scale(0.95); }
+    to { opacity: 1; transform: scale(1); }
+}
+
+/* Estilo dos botões de resposta (Kahoot) */
+.answer-btn {
+    transition: all 0.2s ease;
+    transform: scale(1);
+}
+.answer-btn:hover {
+    opacity: 0.9;
+    transform: scale(1.03);
+    box-shadow: 0 10px 20px -5px rgba(0,0,0,0.2);
+}
+
+/* Cores dos botões */
+.btn-red { background-color: #e21b3c; }
+.btn-blue { background-color: #1368ce; }
+.btn-yellow { background-color: #d89e00; }
+.btn-green { background-color: #26890c; }
+
+/* SVG dos botões */
+.btn-shape {
+    width: 3rem;
+    height: 3rem;
+    fill: white;
+}
+
+/* Estilo da barra de progresso do timer */
+#timer-bar {
+    transition: width 1s linear;
+}

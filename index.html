@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz Interativo - Segurança do Trabalho</title>
+    
+    <!-- Tailwind CSS (CDN) -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Bibliotecas de Exportação -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    
+    <!-- Fontes do Google (Montserrat - similar ao Kahoot) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700;900&display=swap" rel="stylesheet">
+    
+    <!-- Nosso CSS customizado -->
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="bg-gradient-to-br from-purple-700 to-blue-800 text-white min-h-screen flex items-center justify-center p-4">
+
+    <!-- Container Principal do Jogo -->
+    <div id="game-container" class="w-full max-w-5xl mx-auto">
+
+        <!-- Tela 1: Menu Principal -->
+        <div id="screen-main-menu" class="game-screen text-center">
+            <!-- LOGOTIPO ADICIONADO AQUI -->
+            <img src="img/novoLogoSemFundo.png" alt="Logotipo da Empresa" class="w-64 mx-auto mb-6">
+            
+            <h1 class="text-5xl md:text-7xl font-black mb-4 tracking-tighter">QUIZ SST</h1>
+            <p class="text-2xl md:text-3xl font-light mb-12">Segurança e Saúde do Trabalho</p>
+            
+            <div class="bg-white/90 backdrop-blur-sm text-gray-800 p-8 rounded-lg shadow-2xl max-w-md mx-auto">
+                <h2 class="text-2xl font-bold mb-6">Selecione o número de perguntas:</h2>
+                <div class="flex flex-col space-y-4">
+                    <button onclick="selectGameMode(10)" class="w-full text-white text-xl font-bold py-4 px-6 rounded-lg shadow-lg bg-purple-600 hover:bg-purple-700 transition-all duration-300">
+                        10 Perguntas (Rápido)
+                    </button>
+                    <button onclick="selectGameMode(20)" class="w-full text-white text-xl font-bold py-4 px-6 rounded-lg shadow-lg bg-blue-600 hover:bg-blue-700 transition-all duration-300">
+                        20 Perguntas (Médio)
+                    </button>
+                    <button onclick="selectGameMode(30)" class="w-full text-white text-xl font-bold py-4 px-6 rounded-lg shadow-lg bg-red-600 hover:bg-red-700 transition-all duration-300">
+                        30 Perguntas (Completo)
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tela 2: Informações do Jogador -->
+        <div id="screen-player-info" class="game-screen">
+            <div class="bg-white/90 backdrop-blur-sm text-gray-800 p-8 rounded-lg shadow-2xl max-w-lg mx-auto">
+                <h2 class="text-3xl font-bold mb-6 text-center">Identificação</h2>
+                <form id="player-form" class="space-y-4">
+                    <div>
+                        <label for="player-name" class="block text-sm font-bold text-gray-700 mb-1">Nome Completo:</label>
+                        <input type="text" id="player-name" required class="w-full px-4 py-3 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-purple-500 text-lg">
+                    </div>
+                    <div>
+                        <label for="player-function" class="block text-sm font-bold text-gray-700 mb-1">Função:</label>
+                        <input type="text" id="player-function" required class="w-full px-4 py-3 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-purple-500 text-lg">
+                    </div>
+                    <div>
+                        <label for="player-id" class="block text-sm font-bold text-gray-700 mb-1">Matrícula / CPF:</label>
+                        <input type="text" id="player-id" required class="w-full px-4 py-3 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-purple-500 text-lg">
+                    </div>
+                    <div>
+                        <label for="player-company" class="block text-sm font-bold text-gray-700 mb-1">Empresa:</label>
+                        <input type="text" id="player-company" required class="w-full px-4 py-3 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-purple-500 text-lg">
+                    </div>
+                    <button type="submit" class="w-full text-white text-xl font-bold py-4 px-6 rounded-lg shadow-lg bg-green-600 hover:bg-green-700 transition-all duration-300">
+                        Começar!
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Tela 3: Gameplay (Jogo) -->
+        <div id="screen-gameplay" class="game-screen">
+            <!-- Header do Jogo -->
+            <div class="bg-white/90 backdrop-blur-sm text-gray-800 p-4 rounded-lg shadow-xl mb-4 flex justify-between items-center text-lg md:text-2xl font-bold">
+                <div>
+                    <span id="question-counter">1 / 10</span>
+                </div>
+                <div id="game-score" class="text-purple-700">
+                    Pontos: 0
+                </div>
+            </div>
+
+            <!-- Timer -->
+            <div class="w-full bg-gray-300 rounded-full h-4 mb-6 shadow-inner">
+                <div id="timer-bar" class="bg-purple-800 h-4 rounded-full" style="width: 100%;"></div>
+            </div>
+
+            <!-- Pergunta -->
+            <div class="bg-white/90 backdrop-blur-sm text-gray-800 p-8 md:p-12 rounded-lg shadow-2xl mb-6 min-h-[150px] flex items-center justify-center">
+                <h2 id="question-text" class="text-2xl md:text-4xl font-bold text-center">Carregando pergunta...</h2>
+            </div>
+
+            <!-- Botões de Resposta -->
+            <div id="answer-options" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <!-- Botões serão inseridos dinamicamente aqui -->
+            </div>
+        </div>
+        
+        <!-- Tela 4: Feedback (Correto/Incorreto) -->
+        <div id="screen-feedback" class="game-screen">
+             <div id="feedback-content" class="text-center p-12 rounded-lg shadow-2xl">
+                <h2 id="feedback-text" class="text-6xl md:text-8xl font-black">CORRETO!</h2>
+             </div>
+        </div>
+
+        <!-- Tela 5: Resultados Finais -->
+        <div id="screen-results" class="game-screen">
+            <div class="bg-white/90 backdrop-blur-sm text-gray-800 p-8 rounded-lg shadow-2xl max-w-3xl mx-auto">
+                <h2 class="text-4xl font-bold mb-6 text-center">Resultados Finais</h2>
+                
+                <!-- Informações do Jogador -->
+                <div class="mb-6 bg-gray-100 p-4 rounded-lg text-lg">
+                    <p><strong>Jogador:</strong> <span id="result-name"></span></p>
+                    <p><strong>Função:</strong> <span id="result-function"></span></p>
+                    <p><strong>Mat/CPF:</strong> <span id="result-id"></span></p>
+                    <p><strong>Empresa:</strong> <span id="result-company"></span></p>
+                </div>
+                
+                <!-- Pontuação - LAYOUT ATUALIZADO -->
+                <div class="text-center mb-8 flex flex-col md:flex-row items-center justify-center gap-4 md:gap-8">
+                    <!-- MASCOTE MAX ADICIONADO AQUI -->
+                    <img src="img/Max.png" alt="Mascote Max" class="w-32 md:w-40 h-auto">
+                    
+                    <div class="text-center md:text-left">
+                        <p class="text-2xl">Pontuação Final:</p>
+                        <p id="result-score" class="text-7xl font-black text-purple-700">0</p>
+                        <p id="result-percentage" class="text-3xl font-bold text-blue-700">(0%)</p>
+                    </div>
+                </div>
+
+                <!-- Botões de Exportação -->
+                <div class="flex flex-col md:flex-row gap-4 mb-8">
+                    <button onclick="exportPDF()" class="flex-1 text-white text-lg font-bold py-3 px-6 rounded-lg shadow-lg bg-red-600 hover:bg-red-700 transition-all duration-300">
+                        Exportar PDF
+                    </button>
+                    <button onclick="exportExcel()" class="flex-1 text-white text-lg font-bold py-3 px-6 rounded-lg shadow-lg bg-green-600 hover:bg-green-700 transition-all duration-300">
+                        Exportar Excel
+                    </button>
+                </div>
+
+                <!-- Gabarito -->
+                <h3 class="text-2xl font-bold mb-4 text-center">Gabarito</h3>
+                <div id="answer-key" class="space-y-4 max-h-64 overflow-y-auto bg-gray-50 p-4 rounded-lg border">
+                    <!-- Gabarito será inserido dinamicamente aqui -->
+                </div>
+                
+                <button onclick="restartGame()" class="w-full mt-8 text-white text-xl font-bold py-4 px-6 rounded-lg shadow-lg bg-purple-600 hover:bg-purple-700 transition-all duration-300">
+                    Jogar Novamente
+                </button>
+            </div>
+        </div>
+
+    </div>
+    
+    <!-- Modal para Mensagens (Substitui o alert()) -->
+    <div id="modal" class="hidden fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 p-4">
+        <div class="bg-white text-gray-800 rounded-lg shadow-2xl max-w-sm w-full p-6 text-center">
+            <h3 id="modal-title" class="text-2xl font-bold mb-4">Atenção</h3>
+            <p id="modal-message" class="text-lg mb-6">Por favor, preencha todos os campos.</p>
+            <button onclick="closeModal()" class="w-full text-white text-lg font-bold py-2 px-6 rounded-lg shadow-lg bg-purple-600 hover:bg-purple-700 transition-all duration-300">
+                OK
+            </button>
+        </div>
+    </div>
+    
+    <!-- 
+      Áudios do Jogo 
+      Os arquivos devem estar na pasta 'audio/'
+    -->
+    <audio id="audio-click" src="audio/click.mp3" preload="auto"></audio>
+    <audio id="audio-correct" src="audio/correct.mp3" preload="auto"></audio>
+    <audio id="audio-wrong" src="audio/wrong.mp3" preload="auto"></audio>
+    <audio id="audio-tick" src="audio/tick.mp3" preload="auto"></audio>
+    <!-- Opcional: Música de fundo -->
+    <audio id="audio-music" src="audio/music.mp3" loop preload="auto"></audio>
+
+
+    <!-- Nosso Script Principal -->
+    <script src="js/app.js" defer></script>
+</body>
+</html>
