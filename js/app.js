@@ -266,20 +266,20 @@ const allQuestions = [
         options: [
             "NR 5 ",
             "NR 6 ",
-            "NR 17 ",
+            "NR 17",
             "NR 10 "
         ],
-        correctAnswer: "NR 17 (Ergonomia)"
+        correctAnswer: "NR 17"
     },
     {
         question: "Qual a NR que trata sobre EPI?",
         options: [
             "NR 1 ",
-            "NR 6 ",
+            "NR 6",
             "NR 9 ",
             "NR 15 "
         ],
-        correctAnswer: "NR 6 (EPI)"
+        correctAnswer: "NR 6"
     },
     {
         question: "O que é um 'Acidente de Trajeto'?",
@@ -752,4 +752,5 @@ function exportExcel() {
 // Espera o DOM estar pronto para mostrar a primeira tela
 document.addEventListener('DOMContentLoaded', () => {
     showScreen('mainMenu');
+
 });
